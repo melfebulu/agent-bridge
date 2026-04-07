@@ -4,7 +4,7 @@ import type { ControlClientMessage, ControlServerMessage, DaemonStatus } from ".
 
 interface DaemonClientEvents {
   codexMessage: [BridgeMessage];
-  disconnect: [];
+  disconnect: [closeCode: number];
   status: [DaemonStatus];
 }
 
@@ -145,7 +145,7 @@ export class DaemonClient extends EventEmitter<DaemonClientEvents> {
       if (isCurrent) {
         this.ws = null;
         this.rejectPendingReplies("AgentBridge daemon disconnected.");
-        this.emit("disconnect");
+        this.emit("disconnect", event.code);
       }
       // If this.ws !== ws, this socket was replaced by a newer connection —
       // don't emit "disconnect" or it will trigger a reconnect loop.

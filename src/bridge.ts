@@ -65,8 +65,16 @@ daemonClient.on("status", (status) => {
   );
 });
 
-daemonClient.on("disconnect", () => {
+daemonClient.on("disconnect", (closeCode: number) => {
   if (shuttingDown || daemonDisabled) return;
+
+  // Code 4001 means the daemon replaced this bridge with a newer Claude session.
+  // Reconnecting would kick the new session and trigger an infinite storm.
+  if (closeCode === 4001) {
+    log("Daemon closed connection with 4001 (replaced by newer session) — shutting down");
+    shutdown("replaced by a newer Claude session");
+    return;
+  }
 
   log("Daemon control connection closed — will attempt to reconnect");
 
